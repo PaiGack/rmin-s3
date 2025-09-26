@@ -1,0 +1,1 @@
+curl -v 127.0.0.1:20001/objects/test
