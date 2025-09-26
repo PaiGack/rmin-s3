@@ -38,3 +38,6 @@ $:
         - name: ps
           script:
             - ps -aux
+        - name: init-store-dir
+          script:
+            - mkdir -p /tmp/objects
