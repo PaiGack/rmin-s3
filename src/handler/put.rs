@@ -1,5 +1,3 @@
-use std::{env, path::PathBuf};
-
 use axum::{
     body::{Body, HttpBody},
     extract::Path,
@@ -9,11 +7,11 @@ use axum::{
 use futures::StreamExt;
 use tokio::{fs::File, io::AsyncWriteExt};
 
+use crate::config::STORAGE_CONFIG;
+
 /// PUT /objects/:name
 pub async fn handler(Path(name): Path<String>, body: Body) -> impl IntoResponse {
-    let root = env::var("STORAGE_ROOT").unwrap();
-    let path: PathBuf = [root.as_str(), "objects", &name].iter().collect();
-
+    let path = STORAGE_CONFIG.object_path(&name);
     match File::create(path).await {
         Ok(mut file) => {
             let mut body_data_stream = body.into_data_stream();

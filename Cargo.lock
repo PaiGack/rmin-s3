@@ -477,6 +477,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "futures",
+ "lazy_static",
  "tokio",
  "tokio-util",
  "tower-http",

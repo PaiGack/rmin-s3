@@ -1,14 +1,14 @@
-use std::{env, io, path::PathBuf};
+use std::io;
 
 use axum::{body::Body, extract::Path, http::StatusCode, response::IntoResponse};
 use tokio::fs::File;
 use tokio_util::io::ReaderStream;
 
+use crate::config::STORAGE_CONFIG;
+
 /// GET /objects/:name
 pub async fn handler(Path(name): Path<String>) -> impl IntoResponse {
-    let root = env::var("STORAGE_ROOT").unwrap_or("/mnt".into());
-    let path: PathBuf = [root.as_str(), "objects", &name].iter().collect();
-
+    let path = STORAGE_CONFIG.object_path(&name);
     match File::open(path).await {
         Ok(file) => {
             // todo use stream copy file to response
