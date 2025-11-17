@@ -37,6 +37,19 @@ $:
             - echo "# rclone-webdav endpoint" >> CNB_VSCODE_PROXY_URI
             - echo "$CNB_VSCODE_PROXY_URI" | sed "s/{{port}}/4451/" >> CNB_VSCODE_PROXY_URI
             - nohup rclone serve webdav /workspace --addr :4451 --vfs-cache-mode full -L > ./logs/rclone.log 2>&1 &
+        - name: rabbitmq
+          script:
+            # 启动 rabbitmq
+            - rabbitmq-server -detached
+            # 获取 rabbitmq 状态
+            - rabbitmqctl status
+            # 启动 manager
+            - rabbitmq-plugins enable rabbitmq_management
+            # 创建
+            - rabbitmqadmin declare exchange name=apiServers type=fanout durable=true
+            - rabbitmqadmin declare exchange name=dataServers type=topic durable=true
+            # 查看
+            - rabbitmqctl list_exchanges
         - name: ps
           script:
             - ps -aux

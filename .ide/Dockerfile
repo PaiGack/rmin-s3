@@ -12,8 +12,9 @@ RUN sed -i "s@http://deb.debian.org/debian@http://mirrors.cloud.tencent.com/debi
         dfu-util libusb-1.0-0 \
         gcc build-essential pkg-config cmake clang libclang-dev \
         qemu-system qemu-user \
-        libcap2-bin nginx nginx-full nginx-extras rclone \	
+        libcap2-bin nginx nginx-full nginx-extras rclone \
         locales \
+    && apt-get install rabbitmq-server -y --fix-missing \
     && rm -rf /var/lib/apt/lists/*
 
 COPY .ide/nginx.conf /etc/nginx/
