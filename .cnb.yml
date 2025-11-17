@@ -40,6 +40,7 @@ $:
         - name: ps
           script:
             - ps -aux
-        - name: init-store-dir
+        - name: init-tests
           script:
-            - mkdir -p /tmp/objects
+            - chmod +x ./tests/*.sh
+            - ./tests/setup.sh

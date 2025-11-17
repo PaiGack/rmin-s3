@@ -13,6 +13,8 @@ mod handler;
 
 #[tokio::main]
 async fn main() {
+    config::init();
+
     tracing_subscriber::registry()
         .with(
             EnvFilter::builder()

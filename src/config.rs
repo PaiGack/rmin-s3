@@ -1,4 +1,14 @@
-use std::{env, path::PathBuf};
+use std::{env, path::PathBuf, sync::Once};
+
+use dotenvy::dotenv;
+
+static INIT: Once = Once::new();
+
+pub fn init() {
+    INIT.call_once(|| {
+        dotenv().ok();
+    });
+}
 
 pub struct StorageConfig {
     root: String,
@@ -6,6 +16,7 @@ pub struct StorageConfig {
 
 impl StorageConfig {
     fn new() -> Self {
+        init();
         Self {
             root: env::var("STORAGE_ROOT").unwrap_or("/mnt".into()),
         }
