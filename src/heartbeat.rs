@@ -1,22 +1,15 @@
-use std::env;
-
-use lapin::{
-    BasicProperties, Connection, ConnectionProperties, ExchangeKind, options::*, types::FieldTable,
-};
+use lapin::{BasicProperties, ExchangeKind, options::*, types::FieldTable};
 use tracing::*;
+
+use crate::config;
+use crate::mq_con_pool;
 
 pub fn start_heartbeat() {
     debug!("Starting heartbeat");
     tokio::spawn(async move {
-        let amqp_address = env::var("AMQP_ADDRESS").unwrap();
-        let listen_address = env::var("LISTEN_ADDRESS").unwrap();
+        let listen_address = config::app_config().listen_address.clone();
 
-        // connect to rabbitmq
-        let conn = Connection::connect(&amqp_address, ConnectionProperties::default())
-            .await
-            .unwrap();
-
-        let channel = conn.create_channel().await.unwrap();
+        let channel = mq_con_pool::mq_conn_channel().await;
         // enable publish confirm
         channel
             .confirm_select(ConfirmSelectOptions::default())

@@ -8,11 +8,11 @@ use futures::StreamExt;
 use tokio::{fs::File, io::AsyncWriteExt};
 use tracing::*;
 
-use crate::config::STORAGE_CONFIG;
+use crate::config;
 
 /// PUT /objects/:name
 pub async fn handler(Path(name): Path<String>, body: Body) -> impl IntoResponse {
-    let path = STORAGE_CONFIG.object_path(&name);
+    let path = config::storage_config().object_path(&name);
     match File::create(path).await {
         Ok(mut file) => {
             let mut body_data_stream = body.into_data_stream();

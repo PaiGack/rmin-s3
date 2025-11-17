@@ -1,5 +1,3 @@
-use std::env;
-
 use axum;
 use tokio::net::TcpListener;
 use tracing::level_filters::LevelFilter;
@@ -11,10 +9,12 @@ use tracing_subscriber::util::SubscriberInitExt;
 mod config;
 mod handler;
 mod heartbeat;
+mod mq_con_pool;
 
 #[tokio::main]
 async fn main() {
     config::init();
+    mq_con_pool::init();
 
     tracing_subscriber::registry()
         .with(
@@ -34,7 +34,7 @@ async fn main() {
 
     heartbeat::start_heartbeat();
 
-    let addr = env::var("LISTEN_ADDRESS").unwrap_or("0.0.0.0:20001".into());
+    let addr = config::app_config().listen_address.clone();
     info!("listening on {}", addr);
     let listener = TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, handler::routers()).await.unwrap();

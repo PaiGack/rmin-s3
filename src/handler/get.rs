@@ -5,11 +5,11 @@ use tokio::fs::File;
 use tokio_util::io::ReaderStream;
 use tracing::*;
 
-use crate::config::STORAGE_CONFIG;
+use crate::config;
 
 /// GET /objects/:name
 pub async fn handler(Path(name): Path<String>) -> impl IntoResponse {
-    let path = STORAGE_CONFIG.object_path(&name);
+    let path = config::storage_config().object_path(&name);
     match File::open(path).await {
         Ok(file) => {
             // use stream copy file to response

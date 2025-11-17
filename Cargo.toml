@@ -4,15 +4,23 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-axum = "0.8.4"
+# env
 dotenvy = "0.15.7"
+
+# runtime
 futures = "0.3.31"
-lapin = "3.7.2"
-lazy_static = "1.5.0"
 tokio = { version = "1.47.1", features = ["rt-multi-thread", "fs", "io-util"] }
 tokio-util = { version = "0.7.16", features = ["io"] }
-# tower = { version = "0.5.2" }
+
+# http
+axum = "0.8.4"
 tower-http = { version = "0.6.6", features = ["trace"] }
+
+# tracing
 tracing = "0.1.41"
 tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
+
+# RabbitMQ(AMQP) + pool
+lapin = "3.7.2"
+deadpool-lapin = "0.13.1"
 
