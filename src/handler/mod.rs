@@ -6,7 +6,7 @@ use axum::{
     routing::{get, put},
 };
 
-use tower_http::trace::{self, TraceLayer};
+use tower_http::trace::{self, OnResponse, TraceLayer};
 use tracing::Level;
 
 pub fn routers() -> Router {
@@ -15,7 +15,20 @@ pub fn routers() -> Router {
         .route("/objects/{name}", put(put::handler))
         .layer(
             TraceLayer::new_for_http()
-                .on_request(trace::DefaultOnRequest::new().level(Level::INFO))
-                .on_response(trace::DefaultOnResponse::new().level(Level::INFO)),
+                .on_request(trace::DefaultOnRequest::new().level(Level::DEBUG))
+                .on_response(
+                    |response: &axum::http::Response<_>,
+                     latency: std::time::Duration,
+                     span: &tracing::Span| {
+                        let log_level = match response.status() {
+                            status if status.is_success() => Level::INFO,
+                            status if status.is_client_error() => Level::ERROR,
+                            _ => Level::WARN,
+                        };
+                        trace::DefaultOnResponse::new()
+                            .level(log_level)
+                            .on_response(response, latency, span);
+                    },
+                ),
         )
 }
