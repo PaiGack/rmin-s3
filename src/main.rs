@@ -10,6 +10,7 @@ use tracing_subscriber::util::SubscriberInitExt;
 
 mod config;
 mod handler;
+mod heartbeat;
 
 #[tokio::main]
 async fn main() {
@@ -30,6 +31,8 @@ async fn main() {
                 .with_target(true),
         )
         .init();
+
+    heartbeat::start_heartbeat();
 
     let addr = env::var("LISTEN_ADDRESS").unwrap_or("0.0.0.0:20001".into());
     info!("listening on {}", addr);
