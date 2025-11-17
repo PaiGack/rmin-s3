@@ -9,6 +9,8 @@ $:
         # 可按需替换为其他镜像
         build: 
           dockerfile: .ide/Dockerfile
+          by:
+            - .ide/nginx.conf
         image: cnbcool/default-dev-env:latest
       runner:
         cpus: 8
