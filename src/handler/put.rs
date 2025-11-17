@@ -6,6 +6,7 @@ use axum::{
 };
 use futures::StreamExt;
 use tokio::{fs::File, io::AsyncWriteExt};
+use tracing::*;
 
 use crate::config::STORAGE_CONFIG;
 
@@ -15,18 +16,18 @@ pub async fn handler(Path(name): Path<String>, body: Body) -> impl IntoResponse 
     match File::create(path).await {
         Ok(mut file) => {
             let mut body_data_stream = body.into_data_stream();
-            println!("body_data size: {:?}", body_data_stream.size_hint());
+            info!("body_data size: {:?}", body_data_stream.size_hint());
 
             while let Some(chunk_result) = body_data_stream.next().await {
                 match chunk_result {
                     Ok(buf) => {
                         if let Err(e) = file.write_all(buf.to_vec().as_ref()).await {
-                            println!("write_all error: {e}");
+                            error!("write_all error: {e}");
                             return StatusCode::INTERNAL_SERVER_ERROR.into_response();
                         }
                     }
                     Err(e) => {
-                        println!("read body error: {e}");
+                        error!("read body error: {e}");
                         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
                     }
                 }
@@ -35,7 +36,7 @@ pub async fn handler(Path(name): Path<String>, body: Body) -> impl IntoResponse 
             StatusCode::OK.into_response()
         }
         Err(e) => {
-            println!("create error: {e}");
+            error!("create error: {e}");
             StatusCode::INTERNAL_SERVER_ERROR.into_response()
         }
     }
