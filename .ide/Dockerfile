@@ -2,38 +2,28 @@
 
 FROM cnbcool/default-dev-env:latest
 
-RUN code-server --install-extension rust-lang.rust-analyzer \
-    && code-server --install-extension tamasfe.even-better-toml \
-    && code-server --install-extension usernamehw.errorlens \
-    && code-server --install-extension chanhx.crabviz
-
-# clan-code-extension
-RUN code-server --uninstall-extension cloudstudio.live-server && \
-    code-server --uninstall-extension tencent-cloud.coding-copilot && \
-    code-server --uninstall-extension cnbcool.cnb-welcome
-
-RUN wget https://cnb.cool/rzhangsan/cloud-native-build/-/releases/download/0.0.0/debian12_etc_apt_sources.list.txt && \
-    cp debian12_etc_apt_sources.list.txt /etc/apt/sources.list && \
-    rm -rf debian12_etc_apt_sources.list.txt
-
-RUN apt update && apt-get update && \
-    apt-get install -y \
-        git wget flex bison gperf tree curl file \
+RUN sed -i "s@http://deb.debian.org/debian@http://mirrors.cloud.tencent.com/debian@g" /etc/apt/sources.list.d/debian.sources \
+    && apt update && apt-get update \
+    && apt-get install -y \
+        git wget curl flex bison gperf tree libudev-dev file \
         python3 python3-pip python3-venv \
-        cmake ninja-build ccache \
+        ninja-build ccache \
         libffi-dev libssl-dev \
         dfu-util libusb-1.0-0 \
-        gcc build-essential pkg-config \
-        libcap2-bin nginx nginx-full nginx-extras rclone \
-        locales && \
-    rm -rf /var/lib/apt/lists/*
+        gcc build-essential pkg-config cmake clang libclang-dev \
+        qemu-system qemu-user \
+        libcap2-bin nginx nginx-full nginx-extras rclone \	
+        locales \
+    && rm -rf /var/lib/apt/lists/*
 
-ENV RUSTUP_DIST_SERVER="https://rsproxy.cn"
-ENV RUSTUP_UPDATE_ROOT="https://rsproxy.cn/rustup"
+COPY .ide/nginx.conf /etc/nginx/
+
+ENV RUSTUP_DIST_SERVER="https://rsproxy.cn" \
+    RUSTUP_UPDATE_ROOT="https://rsproxy.cn/rustup"
 
 # 安装 rustup
-RUN curl --proto '=https' --tlsv1.2 -sSf https://rsproxy.cn/rustup-init.sh | sh -s -- -y && \
-    . /root/.cargo/env
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && \
+    . $HOME/.cargo/env
 
 ENV PATH="/root/.cargo/bin:$PATH"
 
@@ -41,3 +31,18 @@ ENV PATH="/root/.cargo/bin:$PATH"
 RUN wget https://cnb.cool/rzhangsan/cloud-native-build/-/releases/download/0.0.0/source.crates-io && \
     cp source.crates-io /root/.cargo/config && \
     rm -rf source.crates-io
+
+RUN rustup show
+
+# 下载、解压、安装 wstunnel、设置 wstunnel 的功能位、清理下载文件 
+RUN curl -fLo wstunnel.tar.gz https://github.com/erebe/wstunnel/releases/download/v10.4.4/wstunnel_10.4.4_linux_amd64.tar.gz \
+    && tar -xzf wstunnel.tar.gz wstunnel && chmod +x wstunnel \
+    && mv wstunnel /usr/local/bin \
+    && setcap cap_net_bind_service=+ep /usr/local/bin/wstunnel \
+    && rm wstunnel.tar.gz
+
+RUN code-server --install-extension rust-lang.rust-analyzer \
+    && code-server --install-extension tamasfe.even-better-toml \
+    && code-server --install-extension usernamehw.errorlens \
+    && code-server --install-extension chanhx.crabviz \
+    && code-server --install-extension Alibaba-Cloud.tongyi-lingma
