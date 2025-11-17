@@ -6,7 +6,7 @@ use tokio_util::io::ReaderStream;
 
 /// GET /objects/:name
 pub async fn handler(Path(name): Path<String>) -> impl IntoResponse {
-    let root = env::var("STORAGE_ROOT").unwrap();
+    let root = env::var("STORAGE_ROOT").unwrap_or("/mnt".into());
     let path: PathBuf = [root.as_str(), "objects", &name].iter().collect();
 
     match File::open(path).await {
